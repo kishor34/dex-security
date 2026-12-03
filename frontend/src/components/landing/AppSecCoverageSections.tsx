@@ -12,7 +12,7 @@ import {
   Terminal,
 } from 'lucide-react';
 
-interface AikidoContentSectionsProps {
+interface AppSecCoverageSectionsProps {
   onStartFree: () => void;
   onBookDemo: () => void;
 }
@@ -23,68 +23,68 @@ const COMPARISON_ROWS = [
   {
     feature: 'AST Surgical Auto-Fix + Syntax Validation + Atomic Rollback',
     dex: 'Included (CWE-89, CWE-78, CWE-502, CWE-798 & contextual AI)',
-    aikido: 'AutoFix PRs (limited rollback & suite replay)',
+    conventional: 'AutoFix PRs (limited rollback & suite replay)',
     legacy: 'Manual Jira tickets or generic advisory snippets',
   },
   {
     feature: 'Whitebox AST + Live DAST + PoC Exploit Replay Verification',
     dex: 'Unified loop with reproducible cURL PoCs & Quality Gate flip',
-    aikido: 'Separate /attack & /code modules',
-    legacy: 'Disconnected SAST (Veracode/Semgrep) + DAST tools',
+    conventional: 'Separate scan & pentest modules',
+    legacy: 'Disconnected SAST & DAST point tools',
   },
   {
     feature: 'Flexible Target Ingestion (DeX Builds, ZIP Archives, GitHub)',
     dex: 'All 3 native with zip-bomb & path-traversal guards',
-    aikido: 'Git / cloud connectors only',
+    conventional: 'Git / cloud connectors only',
     legacy: 'Complex CI plugin maintenance per repo',
   },
   {
     feature: 'FSD-Linked Executable Test Suites (pytest & Node.js)',
     dex: 'Auto-generated runnable security suites & test plans',
-    aikido: 'Not generated',
+    conventional: 'Not generated',
     legacy: 'Manual QA security scripting',
   },
   {
     feature: 'Executive Attestation (PDF, DOCX, HTML, OASIS SARIF v2.1.0)',
     dex: 'One-click Grade A+–F certificates + OWASP Top 10 Matrix',
-    aikido: 'Compliance dashboards & PDF summaries',
+    conventional: 'Compliance dashboards & PDF summaries',
     legacy: 'Manual CSV/PDF assembly across 4+ vendors',
   },
   {
     feature: 'DeX Cloud (CSPM, AWS/EKS Reachability, IaC & DSPM)',
     dex: 'Live ingress-to-EKS/Lambda/RDS attack paths + IaC + Containers',
-    aikido: 'Aikido /cloud (CSPM, VMs, Containers, DSPM)',
-    legacy: 'Separate cloud scanner (Wiz / Orca)',
+    conventional: 'Basic CSPM, VMs, Containers & DSPM',
+    legacy: 'Separate standalone cloud scanner',
   },
   {
     feature: 'DeX AI (OWASP LLM Top 10, AI Code Guard & Shadow AI)',
     dex: 'Multi-agent LLM red-teaming + Copilot/Cursor PR checks + ISO 42001',
-    aikido: 'AI SAST, AI Pentesting & AI Governance',
+    conventional: 'Basic AI SAST & prompt checks',
     legacy: 'No unified LLM & agentic tool-call security',
   },
   {
     feature: 'Endpoint, IDE & Supply-Chain Malware Blocking',
     dex: 'DeX Endpoint & Package Guard + IDE Diagnostics',
-    aikido: 'Aikido Safe Chain / Device Protection',
-    legacy: 'Requires separate vendor (Socket / EDR)',
+    conventional: 'Basic package & device blocking',
+    legacy: 'Requires separate endpoint or EDR add-on',
   },
 ];
 
-const COMPETITOR_LIST = [
-  'Aikido Security',
-  'Snyk',
-  'Wiz',
-  'Mend',
-  'Orca Security',
-  'Veracode',
-  'GitHub Advanced Security',
-  'GitLab Ultimate',
-  'Checkmarx',
-  'Semgrep',
-  'SonarQube',
-  'Black Duck',
-  'Socket',
-  'Xbow',
+const REPLACED_TOOL_CATEGORIES = [
+  'Legacy SAST Scanners',
+  'Noisy SCA Tools',
+  'Standalone CSPM',
+  'Manual DAST Vendors',
+  'Container Scanners',
+  'Kubernetes Auditors',
+  'Secret Scanners',
+  'Package Firewalls',
+  'API Fuzzers',
+  'IaC Linters',
+  'SBOM Generators',
+  'Manual Compliance Tools',
+  'Shadow AI Monitors',
+  'Offensive Pentest Vendors',
 ];
 
 const FULL_CAPABILITY_GROUPS = [
@@ -203,7 +203,7 @@ const OPEN_ENGINES = [
   },
 ];
 
-export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
+export const AppSecCoverageSections: React.FC<AppSecCoverageSectionsProps> = ({
   onStartFree,
   onBookDemo,
 }) => {
@@ -215,7 +215,6 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
       className="bg-[#F8FAFC] py-20 sm:py-28 border-t border-slate-200/80"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
-        {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-3xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-blue-200 text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">
@@ -223,7 +222,7 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
               <span>Complete AppSec Consolidation</span>
             </span>
             <h2 className="text-[2rem] sm:text-[2.75rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-[#0F172A]">
-              Why engineering teams replace Aikido &amp; 14+ legacy tools with{' '}
+              Why engineering teams replace fragmented scanners &amp; point tools with{' '}
               <span className="text-[#2563EB]">Colakin DeX Security</span>
             </h2>
             <p className="text-[16px] text-[#475569] leading-relaxed">
@@ -232,14 +231,13 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
             </p>
           </div>
 
-          {/* Interactive Tab Switcher */}
           <div
             className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xs"
             role="tablist"
             aria-label="Complete platform coverage"
           >
             {[
-              { id: 'compare' as const, label: 'Compare vs Competitors' },
+              { id: 'compare' as const, label: 'Compare Capabilities' },
               { id: 'capabilities' as const, label: 'All 40 Capabilities' },
               { id: 'industries' as const, label: 'Industries & Compliance' },
               { id: 'research' as const, label: 'Open Engines & Research' },
@@ -265,7 +263,7 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
           </div>
         </div>
 
-        {/* ── Tab 1: Competitor Comparison Matrix ─────────────────────────── */}
+        {/* ── Tab 1: Platform Comparison Matrix ───────────────────────────── */}
         {activeTab === 'compare' && (
           <div className="space-y-8 animate-fade-in">
             <div className="rounded-[24px] bg-white border border-slate-200/90 shadow-lg overflow-hidden">
@@ -277,7 +275,9 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
                       <th className="py-4 px-6 font-extrabold text-[#FBBF24]">
                         Colakin DeX Security
                       </th>
-                      <th className="py-4 px-6 font-bold text-blue-200">Aikido Security</th>
+                      <th className="py-4 px-6 font-bold text-blue-200">
+                        Conventional AppSec Platforms
+                      </th>
                       <th className="py-4 px-6 font-bold text-slate-300">
                         Legacy Point Scanners
                       </th>
@@ -293,7 +293,7 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
                             <span>{row.dex}</span>
                           </span>
                         </td>
-                        <td className="py-4 px-6 text-[#475569]">{row.aikido}</td>
+                        <td className="py-4 px-6 text-[#475569]">{row.conventional}</td>
                         <td className="py-4 px-6 text-[#64748B]">{row.legacy}</td>
                       </tr>
                     ))}
@@ -302,23 +302,22 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
               </div>
             </div>
 
-            {/* Replaces 14+ Point Vendors Pill Strip */}
             <div className="rounded-2xl bg-white border border-slate-200/90 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">
-                  Direct Replacements &amp; Side-by-Side Benchmarks
+                  14+ Standalone Security Tools Replaced
                 </div>
                 <p className="text-sm font-semibold text-[#334155]">
-                  Consolidate code, cloud, pentesting, and endpoint protection in one platform:
+                  Consolidate code, cloud, pentesting, AI, and endpoint protection in one platform:
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {COMPETITOR_LIST.map((vendor) => (
+                {REPLACED_TOOL_CATEGORIES.map((category) => (
                   <span
-                    key={vendor}
+                    key={category}
                     className="px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 text-xs font-semibold text-[#334155]"
                   >
-                    vs {vendor}
+                    {category}
                   </span>
                 ))}
               </div>
@@ -326,7 +325,7 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
           </div>
         )}
 
-        {/* ── Tab 2: All 33 Capabilities Grid ─────────────────────────────── */}
+        {/* ── Tab 2: All 40 Capabilities Grid ─────────────────────────────── */}
         {activeTab === 'capabilities' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
             {FULL_CAPABILITY_GROUPS.map((group) => (
@@ -445,7 +444,6 @@ export const AikidoContentSections: React.FC<AikidoContentSectionsProps> = ({
           </div>
         )}
 
-        {/* Bottom Action Strip */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"

@@ -4,7 +4,7 @@ import { HeroAndProof } from './HeroAndProof';
 import { AgentsAndSdlc } from './AgentsAndSdlc';
 import { PillarsSection } from './PillarsSection';
 import { TestimonialsAndPersonas } from './TestimonialsAndPersonas';
-import { AikidoContentSections } from './AikidoContentSections';
+import { AppSecCoverageSections } from './AppSecCoverageSections';
 import { IntegrationsAndFooter } from './IntegrationsAndFooter';
 import {
   VideoWalkthroughModal,
@@ -104,7 +104,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onStartFree={handlePrimaryAuth}
         />
 
-        <AikidoContentSections
+        <AppSecCoverageSections
           onStartFree={handlePrimaryAuth}
           onBookDemo={() => setDemoModalOpen(true)}
         />

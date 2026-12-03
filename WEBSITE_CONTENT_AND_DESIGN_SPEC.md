@@ -7,7 +7,7 @@
 ## 1. Executive Summary & Architectural Principles
 
 - **Product Name**: **Colakin DeX Security** (always preserve exact casing `DeX` — capital `D`, lowercase `e`, capital `X`; never use CSS `text-transform: uppercase` on `DeX`).
-- **Strategic Positioning**: Direct competitive AppSec & Autonomous Security platform benchmarked against **Aikido Security (`aikido.dev`)** across all product pillars (`DeX Code`, `DeX Cloud`, `DeX Attack`, `DeX AI`, `DeX Protect`), combined with **Colakin (`colakin.com` / `colakin.ai`)** header, footer, color system, and **Colakin DeX Security Studio** product telemetry.
+- **Strategic Positioning**: Unified autonomous AppSec & continuous pentesting platform across all 5 product pillars (`DeX Code`, `DeX Cloud`, `DeX Attack`, `DeX AI`, `DeX Protect`), combined with **Colakin (`colakin.com` / `colakin.ai`)** header, footer, color system, and **Colakin DeX Security Studio** product telemetry.
 - **Tech Stack**:
   - **Framework**: React 18 + TypeScript + Vite
   - **Styling**: Tailwind CSS 3 + custom CSS utilities/keyframes in `src/index.css`
@@ -249,10 +249,10 @@ Instead of downscaling static full-page screenshots into blurry cards, **every H
   2. `For security teams`: *"Turn confirmed PoC exploits into verified fixes."* (`+ I'm a security leader`)
   3. `For CISOs`: *"Enforce Grade A Quality Gates and OWASP attestation at AI speed."* (`+ I'm a CISO`)
 
-### Section 10: Complete AppSec Consolidation & Competitor Comparison (`#coverage`)
-- **H2**: `Why engineering teams replace Aikido & 14+ legacy tools with Colakin DeX Security`
+### Section 10: Complete AppSec Consolidation & Platform Comparison (`#coverage`)
+- **H2**: `Why engineering teams replace fragmented scanners & point tools with Colakin DeX Security`
 - **4 Tabs**:
-  1. **Compare vs Competitors**: 8-row comparison matrix (**Colakin DeX Security** vs **Aikido Security** vs **Legacy Point Scanners**) + 14 `vs <Vendor>` chips (*Aikido Security, Snyk, Wiz, Mend, Orca Security, Veracode, GitHub Advanced Security, GitLab Ultimate, Checkmarx, Semgrep, SonarQube, Black Duck, Socket, Xbow*).
+  1. **Compare Capabilities**: 8-row comparison matrix (**Colakin DeX Security** vs **Conventional AppSec Platforms** vs **Legacy Point Scanners**) + 14 standalone tool category chips (*Legacy SAST Scanners, Noisy SCA Tools, Standalone CSPM, Manual DAST Vendors, Container Scanners, Kubernetes Auditors, Secret Scanners, Package Firewalls, API Fuzzers, IaC Linters, SBOM Generators, Manual Compliance Tools, Shadow AI Monitors, Offensive Pentest Vendors*).
   2. **All 40 Capabilities**: Full cards across `Code Security (/code) · 11`, `Cloud & Attack Surface (/cloud) · 9`, `Autonomous Pentesting (/attack) · 8`, `DeX AI Security (/ai) · 7`, `Protect & Governance (/protect) · 5`.
   3. **Industries & Compliance**: 6 Industries (*Startups, Enterprise, FinTech & Banking, HealthTech & MedTech, Government & Public Sector, PE & Group Companies*) + 8 Compliance Frameworks (*SOC 2 Type II, ISO 27001, ISO 42001, FedRAMP Ready, OWASP Top 10 (2021), OWASP ASVS, HIPAA & MedTech, NIS2 & OASIS SARIF v2.1.0*).
   4. **Open Engines & Research**: *DeX AST Surgical Engine*, *DeX Runtime Firewall*, *DeX Supply-Chain Guard*, *DeX Threat Intel & Arena*.
@@ -288,7 +288,7 @@ Instead of downscaling static full-page screenshots into blurry cards, **every H
 - `AgentsAndSdlc.tsx` — Context aura pills + dark SDLC pipeline simulator.
 - `PillarsSection.tsx` — 5 interactive pillar cards with capability spotlights and studio-capture toggle.
 - `TestimonialsAndPersonas.tsx` — Tabbed customer stories, 6 use cases, 3 dark persona cards.
-- `AikidoContentSections.tsx` — 4-tab comparison, 40 capabilities, industries/compliance, and open research.
+- `AppSecCoverageSections.tsx` — 4-tab comparison, 40 capabilities, industries/compliance, and open research.
 - `IntegrationsAndFooter.tsx` — Integrations orbit, final conversion CTA, and Colakin 3-row blue footer.
 - `InteractiveModals.tsx` — `VideoWalkthroughModal`, `StoryModal`, and `BookDemoModal`.
 - `LandingPage.tsx` — Root orchestrator.
