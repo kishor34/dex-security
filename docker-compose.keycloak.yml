@@ -1,0 +1,63 @@
+# ==============================================================================
+# Local Keycloak IAM Override for Pentesting & Full-Stack Verification
+# Usage: docker compose -f docker-compose.yml -f docker-compose.keycloak.yml up -d --build
+# ==============================================================================
+
+services:
+  dex-security-keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: dex-security-keycloak
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:${PORT_KEYCLOAK:-8085}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${PORT_KEYCLOAK:-8085}:8080"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    networks:
+      - dex-security-net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && cat <&3 | grep -q 'UP'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  security-studio-backend:
+    environment:
+      - KEYCLOAK_URL=http://dex-security-keycloak:8080
+      - KEYCLOAK_PUBLIC_URL=http://localhost:${PORT_KEYCLOAK:-8085}
+      - KEYCLOAK_ISSUER=http://localhost:${PORT_KEYCLOAK:-8085}/realms/dex-enterprise-realm
+      - KEYCLOAK_REALM=${KEYCLOAK_REALM:-dex-enterprise-realm}
+      - KEYCLOAK_CLIENT_ID=${KEYCLOAK_CLIENT_ID:-dex-frontend}
+      - KEYCLOAK_ADMIN_USER=${KEYCLOAK_ADMIN_USER:-admin}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
+      - KEYCLOAK_SESSION_CHECK=${KEYCLOAK_SESSION_CHECK:-true}
+      - KEYCLOAK_FAIL_OPEN=${KEYCLOAK_FAIL_OPEN:-false}
+    depends_on:
+      dex-security-redis:
+        condition: service_healthy
+      dex-security-postgres:
+        condition: service_healthy
+      dex-security-keycloak:
+        condition: service_healthy
+
+  security-kong-gateway:
+    environment:
+      KEYCLOAK_URL: http://dex-security-keycloak:8080
+      KEYCLOAK_ISSUER: http://localhost:${PORT_KEYCLOAK:-8085}/realms/dex-enterprise-realm
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-dex-enterprise-realm}
+    depends_on:
+      security-studio-backend:
+        condition: service_healthy
+      dex-security-redis:
+        condition: service_healthy
+      dex-security-keycloak:
+        condition: service_healthy
+

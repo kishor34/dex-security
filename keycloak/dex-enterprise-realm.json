@@ -1,0 +1,64 @@
+{
+  "realm": "dex-enterprise-realm",
+  "enabled": true,
+  "displayName": "Colakin DeX Enterprise Realm (Local)",
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "user",
+        "description": "Standard DeX Security Studio user"
+      },
+      {
+        "name": "Security Engineer",
+        "description": "Security analyst / pentester role"
+      },
+      {
+        "name": "Super Admin",
+        "description": "Platform administrator role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "dex-frontend",
+      "name": "DeX Frontend & Security Studio",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:5178",
+      "baseUrl": "http://localhost:5178",
+      "redirectUris": [
+        "http://localhost:5178/*",
+        "http://127.0.0.1:5178/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5178",
+        "http://127.0.0.1:5178",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email",
+        "basic"
+      ]
+    }
+  ]
+}

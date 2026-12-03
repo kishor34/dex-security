@@ -1,0 +1,325 @@
+_format_version: "3.0"
+_transform: true
+
+# ==============================================================================
+# Colakin DeX Standalone Security Studio - Production Kong API Gateway Configuration
+# Enforces Zero-Knowledge ALE Pass-through, Check 1 JWT Verification, & Redis Rate Limiting
+# ==============================================================================
+
+upstreams:
+  - name: upstream-security-backend
+    algorithm: round-robin
+    targets:
+      - target: security-studio-backend:8027
+        weight: 100
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. CORE SECURITY STUDIO BACKEND (Standard 60s Timeout)
+  # ----------------------------------------------------------------------------
+  - name: security-backend-core
+    host: upstream-security-backend
+    port: 8027
+    protocol: http
+    connect_timeout: 5000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 3
+    routes:
+      # Public discovery, health, metrics & ALE RSA public key (NO JWT Plugin)
+      - name: security-public-meta-routes
+        paths:
+          - /health
+          - /api/health
+          - /api/v1/health
+          - /metrics
+          - /v1/meta
+          - /v1/meta/public-key
+          - /api/v1/meta
+          - /api/v1/meta/public-key
+        strip_path: false
+        methods: [GET, OPTIONS]
+        regex_priority: 400
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1000
+              policy: redis
+              redis_host: dex-security-redis
+              redis_port: 6379
+              redis_timeout: 2000
+              fault_tolerant: true
+              hide_client_headers: false
+
+      # Strict auth handshake endpoints (Anti-brute force rate limited, NO JWT Plugin)
+      - name: security-auth-handshake-routes
+        paths:
+          - /api/v1/auth/login
+          - /api/auth/login
+          - /api/v1/auth/register
+          - /api/auth/register
+          - /api/v1/auth/refresh
+          - /api/auth/refresh
+        strip_path: false
+        methods: [POST, GET, OPTIONS]
+        regex_priority: 350
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 10
+              hour: 150
+              policy: redis
+              redis_host: dex-security-redis
+              redis_port: 6379
+              redis_timeout: 2000
+              fault_tolerant: true
+              hide_client_headers: false
+
+      # Standard protected application APIs (CHECK 1: Kong Gateway JWT Verification)
+      - name: security-protected-api-routes
+        paths:
+          - /api/v1
+          - /api
+          - /security
+        strip_path: false
+        methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+        regex_priority: 100
+        plugins:
+          - name: jwt
+            config:
+              uri_param_names: []
+              cookie_names:
+                - dex_token
+                - dex_access_token
+              header_names:
+                - Authorization
+              claims_to_verify:
+                - exp
+              key_claim_name: iss
+              secret_is_base64: false
+              run_on_preflight: false
+          - name: rate-limiting
+            config:
+              minute: 300
+              hour: 25000
+              policy: redis
+              redis_host: dex-security-redis
+              redis_port: 6379
+              redis_timeout: 2000
+              fault_tolerant: true
+              hide_client_headers: false
+
+  # ----------------------------------------------------------------------------
+  # 2. LIVE STREAMING & SSE CHANNELS (1800s Timeout + Buffering Disabled + Check 1 JWT)
+  # ----------------------------------------------------------------------------
+  - name: security-streaming-service
+    host: upstream-security-backend
+    port: 8027
+    protocol: http
+    connect_timeout: 10000
+    write_timeout: 1800000
+    read_timeout: 1800000
+    routes:
+      - name: security-live-streaming-routes
+        paths:
+          - ~/api/v1/security/sessions/[^/]+/stream$
+          - ~/api/sessions/[^/]+/stream$
+        strip_path: false
+        methods: [GET, OPTIONS]
+        regex_priority: 300
+        plugins:
+          - name: jwt
+            config:
+              uri_param_names: []
+              cookie_names:
+                - dex_token
+                - dex_access_token
+              header_names:
+                - Authorization
+              claims_to_verify:
+                - exp
+              key_claim_name: iss
+              secret_is_base64: false
+              run_on_preflight: false
+          - name: rate-limiting
+            config:
+              minute: 600
+              policy: redis
+              redis_host: dex-security-redis
+              redis_port: 6379
+              redis_timeout: 2000
+              fault_tolerant: true
+              hide_client_headers: false
+          - name: response-transformer
+            config:
+              add:
+                headers:
+                  - "X-Accel-Buffering: no"
+                  - "Cache-Control: no-cache"
+                  - "X-Content-Type-Options: nosniff"
+                  - "X-Frame-Options: DENY"
+                  - "X-XSS-Protection: 1; mode=block"
+                  - "Referrer-Policy: strict-origin-when-cross-origin"
+                  - "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"
+
+  # ----------------------------------------------------------------------------
+  # 3. HEAVY COMPUTE, PENTEST SCANS, UPLOADS & AUTOFIX (1800s Timeout + Check 1 JWT)
+  # ----------------------------------------------------------------------------
+  - name: security-compute-engine
+    host: upstream-security-backend
+    port: 8027
+    protocol: http
+    connect_timeout: 15000
+    write_timeout: 1800000
+    read_timeout: 1800000
+    routes:
+      - name: security-heavy-compute-routes
+        paths:
+          - ~/api/v1/security/sessions/[^/]+/(run|verify)$
+          - ~/api/sessions/[^/]+/(run|verify)$
+          - ~/security/sessions/[^/]+/verify$
+          - ~/api/v1/security/sessions/[^/]+/autofix
+          - ~/api/sessions/[^/]+/autofix
+          - ~/security/sessions/[^/]+/autofix
+          - ~/api/v1/security/sessions/(dex-project|git|upload)$
+          - ~/api/sessions/(git|upload)$
+          - ~/api/v1/qa/sessions/dex-project$
+        strip_path: false
+        methods: [POST, OPTIONS]
+        regex_priority: 250
+        plugins:
+          - name: jwt
+            config:
+              uri_param_names: []
+              cookie_names:
+                - dex_token
+                - dex_access_token
+              header_names:
+                - Authorization
+              claims_to_verify:
+                - exp
+              key_claim_name: iss
+              secret_is_base64: false
+              run_on_preflight: false
+          - name: rate-limiting
+            config:
+              minute: 30
+              hour: 500
+              policy: redis
+              redis_host: dex-security-redis
+              redis_port: 6379
+              redis_timeout: 2000
+              fault_tolerant: true
+              hide_client_headers: false
+
+plugins:
+  - name: cors
+    config:
+      origins:
+        - "https://dex-security.colakin.com"
+        - "https://dex-security-backend.colakin.com"
+        - "https://dex-app.colakin.com"
+        - "https://dex-api.colakin.com"
+        - "https://dex-keycloak.colakin.com"
+        - "http://localhost:5178"
+        - "http://127.0.0.1:5178"
+      methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-Type
+        - Date
+        - Authorization
+        - Cache-Control
+        - Pragma
+        - Idempotency-Key
+        - X-Client-Public-Key
+        - x-client-public-key
+        - X-Encrypted-Payload
+        - x-encrypted-payload
+        - X-Request-ID
+        - x-request-id
+        - X-Dex-Client-Id
+        - X-Dex-API-Key
+        - X-Organization-ID
+      exposed_headers:
+        - X-Auth-Token
+        - X-Encrypted-Response
+        - x-encrypted-response
+        - X-Request-ID
+        - x-request-id
+        - RateLimit-Limit
+        - RateLimit-Remaining
+        - RateLimit-Reset
+      credentials: true
+      max_age: 3600
+
+  - name: rate-limiting
+    config:
+      second: 30
+      minute: 600
+      hour: 25000
+      policy: redis
+      redis_host: dex-security-redis
+      redis_port: 6379
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: correlation-id
+    config:
+      header_name: X-Request-ID
+      generator: uuid
+      echo_downstream: true
+
+  - name: response-transformer
+    config:
+      add:
+        headers:
+          - "X-Content-Type-Options: nosniff"
+          - "X-Frame-Options: DENY"
+          - "X-XSS-Protection: 1; mode=block"
+          - "Referrer-Policy: strict-origin-when-cross-origin"
+          - "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload"
+          - "Content-Security-Policy: default-src 'self' https://dex-security.colakin.com https://dex-app.colakin.com https://dex-keycloak.colakin.com; frame-ancestors 'none';"
+
+consumers:
+  - username: keycloak-issuer
+    custom_id: dex-keycloak-auth
+    tags: [iam, oidc, security]
+    jwt_secrets:
+      - key: __KEYCLOAK_ISSUER__
+        algorithm: RS256
+        rsa_public_key: |
+__KEYCLOAK_RSA_PUBLIC_KEY__
+
+  - username: dex-security-issuer
+    custom_id: dex-security-studio-issuer
+    tags: [security, auth, hs256]
+    jwt_secrets:
+      - key: __JWT_ISSUER__
+        algorithm: HS256
+        secret: __SECRET_KEY__
+
+  - username: dex-core-issuer
+    custom_id: dex-core-platform-issuer
+    tags: [core, auth, hs256]
+    jwt_secrets:
+      - key: __DEX_CORE_JWT_ISSUER__
+        algorithm: HS256
+        secret: __SECRET_KEY__
+
+  - username: dex-cli-runner
+    custom_id: machine-cli-agent
+    tags: [machine-to-machine, worker]
+    keyauth_credentials:
+      - key: __DEX_RUNNER_API_KEY__
+
+  - username: github-integration-service
+    custom_id: webhook-github
+    tags: [webhook, integrations]
+    hmacauth_credentials:
+      - username: github-hook
+        secret: __GITHUB_WEBHOOK_SECRET__

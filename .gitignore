@@ -1,0 +1,151 @@
+# ==============================================================================
+# DeX Standalone Security Studio — Git Ignore Configuration (.gitignore)
+# Single Repository Standard for Full Stack (FastAPI + React Vite + Postgres/SQLite)
+# ==============================================================================
+
+# ── Secrets & Environment Configuration ───────────────────────────────────────
+# Never commit actual secret keys, tokens, or credentials to version control!
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+credentials.json
+client_secrets.json
+
+# Always track example and documentation templates
+!*.env.example
+!.env.example
+
+# ── Dynamic Security Sessions & Run Artifacts ─────────────────────────────────
+# Ignore dynamically generated security audit sessions, ingested codebases, and reports
+sessions/*
+backend/sessions/*
+!backend/sessions/.gitkeep
+!sessions/.gitkeep
+sec_session_*/
+sec_*
+security_session_*/
+security_test_suite_*.py
+security_test_suite_frontend_*.js
+security_test_plan_*.md
+security_fix_manifest.json
+
+# ── Python & Backend Artifacts ────────────────────────────────────────────────
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+/lib64/
+!frontend/src/lib/
+!frontend/src/lib/**
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Unit tests, coverage, and linters
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+nosetests.xml
+coverage.xml
+
+# ── Node.js, Frontend & Vite Build Artifacts ──────────────────────────────────
+# Dependencies
+node_modules/
+frontend/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Vite / React compiled production output
+dist/
+dist-ssr/
+frontend/dist/
+frontend/dist-ssr/
+.vite/
+.eslintcache
+
+# ── Database & Persistent Storage ─────────────────────────────────────────────
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backend/security_studio_fallback.db
+backend/security_studio_fallback.db-journal
+backend/security_studio_fallback.db-wal
+backend/security_studio_fallback.db-shm
+dex-security-postgres-data/
+
+# ── General Logs & Temp Files ─────────────────────────────────────────────────
+*.log
+logs/
+tmp/
+temp/
+
+# ── Operating System & File System Artifacts ──────────────────────────────────
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+*.bak
+
+# ── Editor & IDE Configuration ────────────────────────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.swp
+*.swo

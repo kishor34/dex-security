@@ -1,0 +1,14 @@
+{
+  "name": "standalone-security-studio",
+  "version": "1.0.0",
+  "description": "DeX Autonomous Security Pentest & Remediation Studio",
+  "scripts": {
+    "dev:backend": "cd backend && python security_studio_api.py",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "test:backend": "cd backend && python test_standalone_security.py",
+    "start": "start_security_studio.bat"
+  },
+  "author": "Colakin DeX Team",
+  "license": "Proprietary"
+}

@@ -1,0 +1,194 @@
+# ==============================================================================
+# DeX Standalone Security Studio — Docker Compose
+# Production & Local Stack for Autonomous 4-Stage Security Verification Engine
+# ==============================================================================
+
+services:
+  # ── Backend: FastAPI + AST Security Scanner + Auto-Fix Engine (Port 8027) ───
+  # Distinct from DeX App (8000) and DeX QA Studio (8010)
+  security-studio-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: colakin/dex-security-studio-backend:latest
+    container_name: dex-security-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    user: "0:0"
+    ports:
+      - "127.0.0.1:${PORT_BACKEND_INTERNAL:-8028}:8027"
+    expose:
+      - "8027"
+    environment:
+      - PORT=8027
+      - SESSIONS_DIR=/app/sessions
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgresql@dex-security-postgres:5432/dex_security_studio}
+      - DEX_BACKEND_URL=${DEX_BACKEND_URL:-http://host.docker.internal:8000}
+      - DEX_REMOTE_BACKEND_URL=${DEX_REMOTE_BACKEND_URL:-https://dex-api.colakin.com}
+      - DEX_DATABASE_URL=${DEX_DATABASE_URL:-postgresql://postgres:postgresql@host.docker.internal:5432/dex_db}
+      - REDIS_URL=${REDIS_URL:-redis://dex-security-redis:6379/0}
+      - ENFORCE_ALE=${ENFORCE_ALE:-true}
+      - USE_KONG_GATEWAY=${USE_KONG_GATEWAY:-true}
+      - KONG_GATEWAY_URL=${KONG_GATEWAY_URL:-http://security-kong-gateway:8000}
+      - REQUIRE_STRICT_ARTIFACT_AUTH=${REQUIRE_STRICT_ARTIFACT_AUTH:-true}
+      - JWT_ISSUER=${JWT_ISSUER:-dex-security-studio}
+      - KEYCLOAK_URL=${KEYCLOAK_URL:-https://dex-keycloak.colakin.com}
+      - KEYCLOAK_REALM=${KEYCLOAK_REALM:-dex-enterprise-realm}
+      - KEYCLOAK_CLIENT_ID=${KEYCLOAK_CLIENT_ID:-dex-frontend}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - MODEL=${MODEL:-gemini-3.8-flash-high}
+      - SECURITY_CLI_MODEL=${SECURITY_CLI_MODEL:-gemini-3.8-flash-high}
+      - COLAKIN_CLI_MODEL=${COLAKIN_CLI_MODEL:-gemini-3.8-flash-high}
+      - CORS_ORIGINS=${CORS_ORIGINS:-["http://localhost:5178","http://127.0.0.1:5178","https://dex-security.colakin.com","https://dex-security-backend.colakin.com"]}
+      - SECURITY_FRONTEND_URL=${SECURITY_FRONTEND_URL:-https://dex-security.colakin.com}
+      - SECURITY_BACKEND_URL=${SECURITY_BACKEND_URL:-https://dex-security-backend.colakin.com}
+      - DEX_ROOT=/mnt/data/dex
+      - COLAKIN_VM_HOST=${COLAKIN_VM_HOST:-150.230.41.134}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend:/app
+      - dex-sec-sessions:/app/sessions
+      - /mnt/data:/mnt/data
+    depends_on:
+      dex-security-redis:
+        condition: service_healthy
+      dex-security-postgres:
+        condition: service_healthy
+    networks:
+      - dex-security-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8027/api/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  # ── Kong API Gateway (Check 1 Edge JWT, Rate Limiting, Zero-Knowledge ALE) ─
+  security-kong-gateway:
+    image: kong:3.4.2
+    container_name: dex-security-kong-gateway
+    restart: unless-stopped
+    user: root
+    env_file:
+      - .env
+    entrypoint: ["/bin/sh", "/etc/kong/kong-entrypoint.sh"]
+    environment:
+      KONG_DATABASE: "off"
+      KONG_TEMPLATE_FILE: /etc/kong/kong.template.yml
+      KONG_PROXY_LISTEN: "0.0.0.0:8000, 0.0.0.0:8443 ssl"
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+      KONG_REAL_IP_HEADER: X-Forwarded-For
+      KONG_TRUSTED_IPS: 0.0.0.0/0,::/0
+      KONG_DNS_RESOLVER: "127.0.0.11"
+      KONG_CLIENT_MAX_BODY_SIZE: "100m"
+      JWT_ISSUER: ${JWT_ISSUER:-dex-security-studio}
+      DEX_CORE_JWT_ISSUER: ${DEX_CORE_JWT_ISSUER:-https://dex-api.colakin.com}
+      KEYCLOAK_URL: ${KEYCLOAK_URL:-https://dex-keycloak.colakin.com}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-dex-enterprise-realm}
+    volumes:
+      - ./kong/kong.dev.yml:/etc/kong/kong.template.yml:ro
+      - ./kong/kong-entrypoint.sh:/etc/kong/kong-entrypoint.sh:ro
+    ports:
+      - "${PORT_API:-8027}:8000"
+      - "${PORT_KONG_HTTPS:-8445}:8443"
+      - "127.0.0.1:${PORT_KONG_ADMIN:-8029}:8001"
+    depends_on:
+      security-studio-backend:
+        condition: service_healthy
+      dex-security-redis:
+        condition: service_healthy
+    networks:
+      - dex-security-net
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ── Frontend: React 18 + Vite + Nginx Reverse Proxy (Port 5178) ─────────────
+  # Distinct from DeX App (2302 / 5173) and DeX QA Studio (5174)
+  security-studio-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_ENABLE_ALE: ${VITE_ENABLE_ALE:-true}
+    image: colakin/dex-security-studio-frontend:latest
+    container_name: dex-security-frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${PORT_WEB:-5178}:5178"
+    depends_on:
+      security-kong-gateway:
+        condition: service_healthy
+    networks:
+      - dex-security-net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5178/"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  # ── Cache & Session Broker: Redis 7 Alpine (Port 6381) ──────────────────────
+  # Distinct from DeX QA Redis (6380)
+  dex-security-redis:
+    image: redis:7-alpine
+    container_name: dex-security-redis
+    restart: unless-stopped
+    ports:
+      - "${PORT_REDIS:-6381}:6379"
+    volumes:
+      - dex-sec-redis-data:/data
+    networks:
+      - dex-security-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ── Dedicated Relational Database: PostgreSQL 16 Alpine (Port 5437) ─────────
+  # Distinct from DeX Postgres (5432) and QA Postgres (5436)
+  dex-security-postgres:
+    image: postgres:16-alpine
+    container_name: dex-security-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgresql}
+      POSTGRES_DB: ${POSTGRES_DB:-dex_security_studio}
+    ports:
+      - "${PORT_PG:-5437}:5432"
+    volumes:
+      - dex-sec-pgdata:/var/lib/postgresql/data
+    networks:
+      - dex-security-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dex_security_studio"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+networks:
+  dex-security-net:
+    driver: bridge
+    name: dex-security-network
+
+volumes:
+  dex-sec-pgdata:
+    name: dex-security-postgres-data
+  dex-sec-redis-data:
+    name: dex-security-redis-data
+  dex-sec-sessions:
+    name: dex-security-sessions-data
